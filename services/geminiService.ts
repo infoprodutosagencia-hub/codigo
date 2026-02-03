@@ -1,18 +1,19 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Diagnosis } from '../types';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-
 export const analyzeQuizProfile = async (answers: Record<number, string>): Promise<Diagnosis> => {
+  // Use a local check to avoid top-level crashes if process.env.API_KEY is undefined/empty
+  if (!process.env.API_KEY) {
+    console.warn("Gemini API Key missing. Using default diagnosis.");
+    return {
+      insight: "Tu corazón busca a Dios, pero tu método de lectura actual no te permite profundizar como deseas.",
+      score: 87
+    };
+  }
+
   try {
-    // If no API key is set, return a default diagnosis to prevent app crash
-    if (!process.env.API_KEY) {
-      console.warn("Gemini API Key missing. Using default diagnosis.");
-      return {
-        insight: "Tu corazón busca a Dios, pero tu método de lectura actual no te permite profundizar como deseas.",
-        score: 87
-      };
-    }
+    // Initialize here to safely handle errors
+    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
     const answersString = Object.entries(answers)
       .map(([q, a]) => `Question ${q}: Answer ID ${a}`)
